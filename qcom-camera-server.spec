@@ -2,16 +2,15 @@
 %global _hardened_build 1
 
 Name:           qcom-camera-server
-Version:        1.0.5
-Release:        2%{?dist}
+Version:        1.0.9
+Release:        1%{?dist}
 Summary:        Qualcomm Linux embedded camera server
 
-License:        BSD-3-Clause-Clear
+License:        Apache-2.0 AND BSD-3-Clause AND BSD-3-Clause-Clear
 URL:            https://github.com/qualcomm/camera-service
 Source0:        %{url}/archive/refs/tags/%{version}/camera-service-%{version}.tar.gz
 
 Patch0:         0001-camx-guard-target-builds.patch
-Patch1:         0002-add-lib64-library-search-path.patch
 
 ExclusiveArch:  aarch64
 
@@ -20,6 +19,7 @@ BuildRequires:  cmake >= 3.16
 BuildRequires:  make
 BuildRequires:  pkgconfig
 BuildRequires:  systemd-rpm-macros
+BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  protobuf-devel
 BuildRequires:  protobuf-compiler
@@ -103,6 +103,13 @@ against QMMF, such as the Qualcomm GStreamer camera plugins.
 %install
 %cmake_install
 
+# Upstream installs the udev rule under the library directory
+# (%%{_libdir}/udev/rules.d), which systemd-udev does not scan. Move it to the
+# standard rules directory so the camera auto-start rule is honored.
+mkdir -p %{buildroot}%{_udevrulesdir}
+mv %{buildroot}%{_libdir}/udev/rules.d/99-camera.rules \
+   %{buildroot}%{_udevrulesdir}/99-camera.rules
+
 %check
 # The upstream gtest suites are disabled by the default configuration
 # (RECORDER_GTEST_ENABLED=0, CAMERAADAPTOR_GTEST_ENABLED=0) and require
@@ -126,6 +133,7 @@ against QMMF, such as the Qualcomm GStreamer camera plugins.
 %dir %{_libexecdir}/qmmf-server
 %{_libexecdir}/qmmf-server/check-camx-overlay.sh
 %{_unitdir}/qti-cam-server.service
+%{_udevrulesdir}/99-camera.rules
 
 %files -n libqmmf-common
 %license LICENSE.txt
@@ -163,6 +171,12 @@ against QMMF, such as the Qualcomm GStreamer camera plugins.
 %{_libdir}/pkgconfig/qmmf_utils.pc
 
 %changelog
+* Sat Dec 19 2026 Bala Sai Kosuri <bkosuri@qti.qualcomm.com> - 1.0.9-1
+- Update to upstream camera-service 1.0.9.
+- Drop the lib64 library search path patch now integrated upstream.
+- Add pkgconfig(libsystemd) build dependency now required by the recorder service.
+- Package the new 99-camera.rules udev rule, relocating it to the standard udev rules directory.
+
 * Wed Sep 30 2026 Viswanath Srikanth Bathina <bathina@qti.qualcomm.com> - 1.0.5-2
 - Add the lib64 library search path for camera-service runtime libraries.
 

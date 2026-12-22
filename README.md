@@ -22,7 +22,6 @@ repository documentation and workflow support files.
 | `qcom-camera-server.spec` | Builds the camera server and QMMF runtime and development packages. |
 | `sources` | SHA-512 checksum for the `camera-service` source archive. |
 | `0001-camx-guard-target-builds.patch` | Applies the CamX target-build guard required by this package. |
-| `0002-add-lib64-library-search-path.patch` | Adds the lib64 library search path required by this package. |
 | `README.md` | Package and repository documentation. |
 | `LICENSE.txt` | License for the RPM packaging repository. |
 
